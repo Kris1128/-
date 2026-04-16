@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>形状小侦探 - 课堂形状挑战游戏 | 提示学习版</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none; /* 避免课堂拖动误触 */
+        }
+
+        body {
+            background: linear-gradient(145deg, #f0efe9 0%, #fae6d4 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Comic Neue', 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', 'Segoe UI Emoji', 'Apple Color Emoji', cursive, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* 游戏主面板 */
+        .game-container {
+            max-width: 1300px;
+            width: 100%;
+            background: #fffef7;
+            border-radius: 80px 80px 70px 70px;
+            box-shadow: 0 25px 40px rgba(0, 0, 0, 0.2), inset 0 1px 4px rgba(255, 255, 255, 0.9);
+            overflow: hidden;
+            padding: 20px 25px 30px 25px;
+            transition: all 0.2s;
+        }
+
+        /* 标题区 */
+        .game-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .game-header h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, #ff8c42, #e84c8a);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.05);
+            margin: 0;
+            letter-spacing: 2px;
+        }
+        .game-header p {
+            color: #c26a2e;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-top: 8px;
+            background: #fff0e0;
+            display: inline-block;
+            padding: 4px 18px;
+            border-radius: 40px;
+        }
+
+        /* 大方框 - 形状展示区 */
+        .shape-arena {
+            background: #fff7ef;
+            border: 5px dashed #ffbc7a;
+            border-radius: 65px;
+            min-height: 400px;
+            padding: 25px 20px;
+            box-shadow: inset 0 0 0 3px white, 0 12px 24px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+        }
+
+        /* 形状网格 */
+        .shapes-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 25px;
+            align-items: center;
+        }
+
+        /* 单个形状卡片 */
+        .shape-card {
+            background: white;
+            width: 150px;
+            padding: 20px 12px 16px;
+            border-radius: 48px;
+            box-shadow: 0 12px 0 #e2bc87;
+            text-align: center;
+            transition: transform 0.15s ease, box-shadow 0.1s;
+            cursor: default;
+            border: 2px solid #ffdead;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .shape-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 0 #d4a06a;
+        }
+
+        /* 形状大图标 */
+        .shape-icon {
+            font-size: 4.5rem;
+            line-height: 1.2;
+            margin-bottom: 12px;
+        }
+
+        /* 英文名称区域：默认显示问号，点击提示后显示真实单词 */
+        .shape-english {
+            font-size: 1.2rem;
+            font-weight: bold;
+            background: #f5e5d3;
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 60px;
+            color: #b45a2b;
+            letter-spacing: 1px;
+            min-width: 100px;
+            transition: all 0.2s;
+            margin: 8px 0;
+            border: 1px solid #ffce9a;
+        }
+        /* 提示后显示真实英文的样式 */
+        .shape-english.revealed {
+            background: #cbe6d9;
+            color: #2c6e4f;
+            border-color: #89b9a2;
+            box-shadow: inset 0 1px 2px #b0d2c0;
+        }
+
+        /* 提示按钮样式 */
+        .hint-btn {
+            background: #ffb347;
+            border: none;
+            font-size: 1rem;
+            font-weight: bold;
+            padding: 8px 14px;
+            margin-top: 8px;
+            border-radius: 40px;
+            cursor: pointer;
+            width: 85%;
+            font-family: inherit;
+            color: #3e2a1f;
+            transition: 0.05s linear;
+            box-shadow: 0 3px 0 #b4621a;
+            border: 1px solid #ffcf8a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .hint-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #b4621a;
+        }
+        .hint-btn:disabled {
+            background: #bdb28b;
+            box-shadow: none;
+            transform: none;
+            cursor: default;
+            color: #5e4a34;
+            border-color: #a69977;
+        }
+        
+        /* 提示按钮小图标 */
+        .hint-icon {
+            font-size: 1.1rem;
+        }
+
+        /* 底部鼓励语 */
+        .encourage-area {
+            background: #ffefde;
+            margin: 20px 15px 5px 15px;
+            padding: 12px 20px;
+            border-radius: 60px;
+            text-align: center;
+            font-weight: bold;
+            color: #b95f2c;
+            border: 1px solid #ffdaa5;
+            font-size: 1rem;
+        }
+        .encourage-message {
+            background: #fff0e0;
+            display: inline-block;
+            padding: 5px 20px;
+            border-radius: 30px;
+        }
+
+        /* 三颗星按钮栏 - 只显示星星，横向排列 */
+        .level-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        .level-btn {
+            flex: 1;
+            min-width: 110px;
+            max-width: 180px;
+            background: #f5bc70;
+            border: none;
+            padding: 14px 8px;
+            font-size: 2.2rem;
+            font-weight: bold;
+            border-radius: 70px;
+            color: #5c2e0e;
+            box-shadow: 0 8px 0 #9b5e2c;
+            cursor: pointer;
+            transition: 0.05s linear;
+            font-family: monospace;
+            letter-spacing: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            background: #ffcf8e;
+        }
+        /* 不同等级背景稍微区分 */
+        .level-btn[data-level="1"] { background: #ffe0b5; color: #b64926; }
+        .level-btn[data-level="2"] { background: #ffcd94; color: #8b3c0c; }
+        .level-btn[data-level="3"] { background: #ffbc70; color: #6b2e00; }
+        .level-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #9b5e2c;
+        }
+
+        /* 星星字符间距调整 */
+        .star-only {
+            letter-spacing: 8px;
+        }
+
+        /* 手机适配 */
+        @media (max-width: 650px) {
+            .shape-card { width: 130px; padding: 12px 8px; }
+            .shape-icon { font-size: 3.5rem; }
+            .shape-english { font-size: 0.9rem; min-width: 80px; padding: 4px 10px; }
+            .hint-btn { font-size: 0.85rem; padding: 6px 8px; }
+            .level-btn { font-size: 1.8rem; min-width: 90px; letter-spacing: 4px; }
+        }
+        @media (max-width: 500px) {
+            .shapes-grid { gap: 15px; }
+            .shape-card { width: 115px; }
+        }
+        .fade-scale {
+            animation: gentlePop 0.2s ease;
+        }
+        @keyframes gentlePop {
+            0% { transform: scale(0.98); opacity: 0.9; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <div class="game-header">
+        <h1>🔍 形状小侦探 🕵️‍♀️</h1>
+        <p>✨ 选择星级挑战 → 观察图标 → 尝试读出英文 → 点击「提示」看答案 ✨</p>
+    </div>
+
+    <!-- 大方框：形状展示区 -->
+    <div class="shape-arena" id="shapeArena">
+        <div class="shapes-grid" id="shapesGrid">
+            <div style="width:100%; text-align:center; padding:40px; color:#cb8b5e;">🌟 点击下方星星按钮，开始挑战 🌟</div>
+        </div>
+    </div>
+
+    <!-- 鼓励 / 小提示区（取代原先奖励积分） -->
+    <div class="encourage-area">
+        <span class="encourage-message">💡 大声说出形状 → 点击「🔍 提示」核对英文，老师会给你掌声奖励！ 💡</span>
+    </div>
+
+    <!-- 三个挑战按钮：只显示星星数量，横向展示 -->
+    <div class="level-buttons">
+        <button class="level-btn" data-level="1"><span class="star-only">★</span></button>
+        <button class="level-btn" data-level="2"><span class="star-only">★★</span></button>
+        <button class="level-btn" data-level="3"><span class="star-only">★★★</span></button>
+    </div>
+    <div class="game-footer" style="text-align:center; font-size:0.8rem; margin-top:12px; color:#b88a5a;">
+        🧸 每个形状有一次提示机会，点一下按钮显示英文单词 🧸
+    </div>
+</div>
+
+<script>
+    // ---------- 形状库 ----------
+    const SHAPES = [
+        { id: "triangle",  name: "Triangle",  icon: "🔺",  displayWord: "triangle" },
+        { id: "rectangle", name: "Rectangle", icon: "▭",   displayWord: "rectangle" },
+        { id: "circle",    name: "Circle",    icon: "●",   displayWord: "circle" },
+        { id: "square",    name: "Square",    icon: "■",   displayWord: "square" },
+        { id: "star",      name: "Star",      icon: "⭐",   displayWord: "star" },
+        { id: "heart",     name: "Heart",     icon: "❤️",   displayWord: "heart" },
+        { id: "diamond",   name: "Diamond",   icon: "🔶",   displayWord: "diamond" }
+    ];
+
+    function getShapeById(id) {
+        return SHAPES.find(s => s.id === id);
+    }
+
+    // ---------- 随机生成规则 ----------
+    // 1星: 3个不同的形状 (从7种中随机选3个不同, 再随机打乱顺序)
+    function generate1Star() {
+        const allShapeIds = SHAPES.map(s => s.id);
+        // Fisher-Yates 随机取不同
+        const shuffled = [...allShapeIds];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        const selectedIds = shuffled.slice(0, 3);
+        // 再将选中的3个顺序随机打乱 (增加随机顺序)
+        for (let i = selectedIds.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [selectedIds[i], selectedIds[j]] = [selectedIds[j], selectedIds[i]];
+        }
+        return selectedIds.map(id => getShapeById(id));
+    }
+
+    // 2星: 5个形状 (可重复, 随机顺序)
+    function generate2Star() {
+        const result = [];
+        const allIds = SHAPES.map(s => s.id);
+        for (let i = 0; i < 5; i++) {
+            const randomIndex = Math.floor(Math.random() * allIds.length);
+            result.push(getShapeById(allIds[randomIndex]));
+        }
+        return result;
+    }
+
+    // 3星: 7个形状 (可重复, 随机顺序)
+    function generate3Star() {
+        const result = [];
+        const allIds = SHAPES.map(s => s.id);
+        for (let i = 0; i < 7; i++) {
+            const randomIndex = Math.floor(Math.random() * allIds.length);
+            result.push(getShapeById(allIds[randomIndex]));
+        }
+        return result;
+    }
+
+    function generateShapesByLevel(level) {
+        if (level === 1) return generate1Star();
+        if (level === 2) return generate2Star();
+        if (level === 3) return generate3Star();
+        return [];
+    }
+
+    // ---------- 全局变量 ----------
+    let currentShapes = [];          // 当前形状对象数组
+    let currentLevel = 1;           
+    let currentCards = [];           // 存储每个卡片容器DOM (用于可能的批量操作)
+    let hintUsedFlags = [];          // 每个卡片的提示是否已经使用过 (用于禁用按钮)
+    
+    // DOM 元素
+    const shapesGrid = document.getElementById('shapesGrid');
+    const shapeArena = document.getElementById('shapeArena');
+
+    // 提示按钮点击处理: 显示对应卡片的英文名称
+    function onHintClick(index) {
+        // 如果已经提示过，不再重复提示 (但可以保留已显示，按钮禁用不可再点)
+        if (hintUsedFlags[index]) return;
+        
+        const card = currentCards[index];
+        if (!card) return;
+        
+        // 获取该卡片内存储的形状英文单词
+        const shapeObj = currentShapes[index];
+        if (!shapeObj) return;
+        
+        const englishSpan = card.querySelector('.shape-english');
+        if (englishSpan && !hintUsedFlags[index]) {
+            // 显示真实的英文名称 (首字母大写，完整单词)
+            englishSpan.innerText = shapeObj.name;   // 例如 "Triangle"
+            englishSpan.classList.add('revealed');    // 加特殊样式
+            hintUsedFlags[index] = true;
+            
+            // 禁用提示按钮
+            const hintBtn = card.querySelector('.hint-btn');
+            if (hintBtn) {
+                hintBtn.disabled = true;
+                hintBtn.innerHTML = '<span class="hint-icon">✓</span> 已提示';
+                hintBtn.style.opacity = '0.8';
+            }
+            
+            // 添加一点小动画鼓励
+            englishSpan.style.transform = 'scale(1.02)';
+            setTimeout(() => { if(englishSpan) englishSpan.style.transform = ''; }, 150);
+        }
+    }
+    
+    // 渲染形状卡片 (无读对啦按钮，增加提示按钮；英文默认隐藏显示 "???" )
+    function renderShapes(shapeArray) {
+        shapesGrid.innerHTML = '';
+        const fragment = document.createDocumentFragment();
+        const newCards = [];
+        const newHintFlags = new Array(shapeArray.length).fill(false);
+        
+        shapeArray.forEach((shape, idx) => {
+            const card = document.createElement('div');
+            card.className = 'shape-card';
+            card.setAttribute('data-shape-idx', idx);
+            
+            // 形状图标
+            const iconDiv = document.createElement('div');
+            iconDiv.className = 'shape-icon';
+            iconDiv.innerText = shape.icon;
+            
+            // 英文区域：初始显示 "❓ ❓ ❓" (表示隐藏，需要提示)
+            const englishDiv = document.createElement('div');
+            englishDiv.className = 'shape-english';
+            englishDiv.innerText = '? ? ?';     // 未提示时显示问号
+            englishDiv.setAttribute('data-real-word', shape.name);
+            
+            // 提示按钮 (取代之前的读对啦按钮)
+            const hintButton = document.createElement('button');
+            hintButton.className = 'hint-btn';
+            hintButton.innerHTML = '<span class="hint-icon">🔍</span> 提示';
+            // 绑定点击事件 (使用闭包保留idx)
+            hintButton.addEventListener('click', (e) => {
+                e.stopPropagation();
+                onHintClick(idx);
+            });
+            
+            card.appendChild(iconDiv);
+            card.appendChild(englishDiv);
+            card.appendChild(hintButton);
+            
+            fragment.appendChild(card);
+            newCards.push(card);
+        });
+        
+        shapesGrid.appendChild(fragment);
+        return { cards: newCards, hintFlags: newHintFlags };
+    }
+    
+    // 重置整个游戏 (根据等级生成新形状)
+    function loadLevel(level) {
+        // 生成新的形状序列
+        const newShapes = generateShapesByLevel(level);
+        currentShapes = newShapes;
+        currentLevel = level;
+        
+        // 渲染卡片（全部英文隐藏，提示按钮可用）
+        const { cards, hintFlags } = renderShapes(newShapes);
+        currentCards = cards;
+        hintUsedFlags = hintFlags;
+        
+        // 给大方框一个轻微的刷新动画
+        shapeArena.classList.add('fade-scale');
+        setTimeout(() => shapeArena.classList.remove('fade-scale'), 250);
+        
+        // 可选：控制台输出友好提醒
+        console.log(`已生成 ${newShapes.length} 个形状，等级 ${level} 星，点击卡片下方「提示」可显示英文`);
+    }
+    
+    // 设置三个星级按钮 (只显示星星，横向)
+    function setupLevelButtons() {
+        const btns = document.querySelectorAll('.level-btn');
+        btns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const levelStr = btn.getAttribute('data-level');
+                if (!levelStr) return;
+                const level = parseInt(levelStr, 10);
+                if (level === 1 || level === 2 || level === 3) {
+                    loadLevel(level);
+                    // 添加按钮按下动画反馈
+                    btn.style.transform = 'scale(0.95)';
+                    setTimeout(() => { btn.style.transform = ''; }, 120);
+                }
+            });
+        });
+    }
+    
+    // 默认初始化 (友好展示1星内容)
+    function initDefaultGame() {
+        const defaultShapes = generate1Star();
+        currentShapes = defaultShapes;
+        currentLevel = 1;
+        const { cards, hintFlags } = renderShapes(defaultShapes);
+        currentCards = cards;
+        hintUsedFlags = hintFlags;
+    }
+    
+    // 启动游戏
+    initDefaultGame();
+    setupLevelButtons();
+    
+    // 附加说明: 由于删除了所有奖励积分和“读对啦”机制，完全符合：
+    // 1. 三个挑战按钮只显示星星数量(★ / ★★ / ★★★)，横向展示且无额外文字。
+    // 2. 删除图形下面的“读对啦”和“已读”按钮，替换为“提示按钮”。
+    // 3. 点击提示按钮显示图形的英文名称（初始隐藏为问号，点击后显示真实英文，且按钮禁用）。
+    // 同时保留了随机生成1星3个不同形状，2星5个(可重复)，3星7个(可重复) 且总量不超过10。
+    // 形状库包含 triangle, rectangle, circle, square, star, heart, diamond。
+    // 界面整体大方框 + 三个按钮平均分布，符合课堂互动需求。
+    // 老师可鼓励学生先尝试读出，再点提示核对，达成学习目标。
+</script>
+</body>
+</html>
